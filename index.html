@@ -33,6 +33,18 @@ h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;line-height:1.0
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 main,footer{position:relative;z-index:1}
 
+/* small planets behind the sections */
+.sky-box{position:relative;isolation:isolate}
+.planet{position:absolute;z-index:-1;width:var(--w);pointer-events:none;will-change:transform}
+.planet img{width:100%;animation:drift var(--t,11s) ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateY(-7px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
+.p1{--w:clamp(120px,15vw,230px);right:calc(var(--pad) + 2vw);top:36px}
+.p2{--w:clamp(64px,8.5vw,130px);right:calc(var(--pad) + 3vw);top:17%;--t:13s}
+.p3{--w:clamp(26px,2.8vw,42px);right:23vw;bottom:17%;--t:9s}
+.p4{--w:clamp(70px,9.5vw,150px);right:calc(var(--pad) + 1vw);top:9%;--t:12s}
+.p5{--w:clamp(44px,5.6vw,88px);left:11vw;top:30%;--t:10s}
+.p6{--w:clamp(28px,3vw,46px);right:15vw;top:21%;--t:14s}
+
 /* top bar */
 .bar{position:fixed;z-index:10;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);font-weight:500;font-size:16px;transition:transform .4s var(--ease)}
 .bar.away{transform:translateY(-100%)}
@@ -125,6 +137,12 @@ h2{font-size:clamp(42px,6vw,96px)}
   .card-wrap{min-height:0;position:static;padding-block:0 18px}
   .card,.ec{grid-template-columns:1fr;min-height:0;transform:none!important}
   .rows li{grid-template-columns:1fr}
+  .p1{--w:118px;right:14px;top:62px}
+  .p2{--w:76px;right:22px;top:96px}
+  .p3{--w:26px;right:74px;top:270px;bottom:auto}
+  .p4{--w:64px;right:20px;top:14px}
+  .p5{--w:46px;left:22px;top:24px}
+  .p6{--w:30px;right:34px;top:49%}
   .links{flex-direction:column;align-items:center}
 }
 @media (max-height:640px) and (min-width:821px){.card-wrap{position:static;min-height:0;padding-block:0 20px}.card{transform:none!important}}
@@ -162,7 +180,8 @@ h2{font-size:clamp(42px,6vw,96px)}
     </div>
   </div>
 
-  <div class="work" id="work">
+  <div class="work sky-box" id="work">
+    <span class="planet p1" data-drift=".1" aria-hidden="true"><img src="img/planet-ring.webp" width="360" height="360" alt="" loading="lazy"></span>
     <h2 data-cut>Projects</h2>
 
     <div class="card-wrap" style="--i:0"><article class="card bb">
@@ -197,7 +216,9 @@ h2{font-size:clamp(42px,6vw,96px)}
     </article></div>
   </div>
 
-  <section class="block about" id="about">
+  <section class="block about sky-box" id="about">
+    <span class="planet p2" data-drift=".12" aria-hidden="true"><img src="img/planet-peri.webp" width="360" height="360" alt="" loading="lazy"></span>
+    <span class="planet p3" data-drift="-.08" aria-hidden="true"><img src="img/planet-plum.webp" width="360" height="360" alt="" loading="lazy"></span>
     <div class="photo"><img src="img/photo.jpg" width="600" height="730" alt="Portrait of Aisha" loading="lazy"></div>
     <div class="txt">
       <h2 data-cut>About me</h2>
@@ -207,7 +228,8 @@ h2{font-size:clamp(42px,6vw,96px)}
     </div>
   </section>
 
-  <section class="block" id="events">
+  <section class="block sky-box" id="events">
+    <span class="planet p4" data-drift=".1" aria-hidden="true"><img src="img/planet-teal.webp" width="360" height="360" alt="" loading="lazy"></span>
     <h2 data-cut>Along the way</h2>
     <ul class="rows">
       <li><b>AIU student pitch</b><span>3rd place, December 2026</span></li>
@@ -219,7 +241,9 @@ h2{font-size:clamp(42px,6vw,96px)}
   </section>
 </main>
 
-<footer class="end" id="contact">
+<footer class="end sky-box" id="contact">
+  <span class="planet p5" data-drift=".12" aria-hidden="true"><img src="img/planet-plum.webp" width="360" height="360" alt="" loading="lazy"></span>
+  <span class="planet p6" data-drift="-.08" aria-hidden="true"><img src="img/planet-peri.webp" width="360" height="360" alt="" loading="lazy"></span>
   <h2 data-cut>Let's build something</h2>
   <p>Want to team up for a hackathon or a project? Send me a message.</p>
   <div class="links">
@@ -254,23 +278,33 @@ h2{font-size:clamp(42px,6vw,96px)}
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; } });
   const weight = letters.map(() => 500);
 
-  // stars: quiet under the moon, brighter once it has set
+  // stars on every screen; each one fades out while there is text in front of it
   const cv = document.getElementById("stars"), cx = cv.getContext("2d");
-  let stars = [], lastGlow = -1;
   const seed = (n => () => (n = n * 16807 % 2147483647) / 2147483647)(77);
-  const pool = Array.from({ length: 120 }, () => [seed(), seed(), .4 + seed() * seed() * 1.1, .3 + seed() * .7]);
+  const pool = Array.from({ length: 150 }, () => ({ x: seed(), y: seed(), r: .4 + seed() * seed() * 1.2, a: .35 + seed() * .65, far: .03 + seed() * .1, tw: seed() * 6.3, on: 0 }));
+  const texts = $(".who h1, .who p, .intro, h2, .txt p, .rows b, .rows span, .end > p, .links a, .bar a");
+  let stars = [];
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
     cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0);
-    stars = pool.slice(0, innerWidth < 820 ? 42 : 120); lastGlow = -1;
+    stars = pool.slice(0, innerWidth < 820 ? 60 : 150);
   }
-  function sky(g) {
-    if (Math.abs(g - lastGlow) < .01) return;
-    lastGlow = g; cx.clearRect(0, 0, innerWidth, innerHeight); cx.fillStyle = "#f4ecea";
-    for (const [x, y, r, a] of stars) { cx.globalAlpha = a * g; cx.beginPath(); cx.arc(x * innerWidth, y * innerHeight, r, 0, 7); cx.fill(); }
+  function sky(g, now) {
+    const W = innerWidth, H = innerHeight, boxes = [];
+    for (const t of texts) { const r = t.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) boxes.push(r); }
+    cx.clearRect(0, 0, W, H); cx.fillStyle = "#f4ecea";
+    for (const s of stars) {
+      const x = s.x * W, y = (((s.y * H - (calm ? 0 : scrollY * s.far)) % H) + H) % H;
+      const free = !boxes.some(b => x > b.left - 10 && x < b.right + 10 && y > b.top - 8 && y < b.bottom + 8);
+      s.on += ((free ? 1 : 0) - s.on) * (calm ? 1 : .15);
+      if (s.on < .02) continue;
+      cx.globalAlpha = s.a * g * s.on * (calm ? 1 : .8 + .2 * Math.sin(now / 1100 + s.tw));
+      cx.beginPath(); cx.arc(x, y, s.r, 0, 7); cx.fill();
+    }
   }
   size(); addEventListener("resize", size);
 
+  const planets = $(".planet").map(el => ({ el, box: el.parentElement, k: +el.dataset.drift }));
   const stage = document.getElementById("stage"), moon = document.getElementById("moon"), moon2 = document.getElementById("moon2");
   const lines = $(".intro .ln"), wraps = $(".card-wrap"), cards = $(".card"), bar = document.querySelector(".bar");
   let p = 0, lastY = scrollY;
@@ -280,7 +314,7 @@ h2{font-size:clamp(42px,6vw,96px)}
     bar.classList.toggle("away", scrollY > lastY && scrollY > innerHeight * .4); lastY = scrollY;
   }, { passive: true });
 
-  function frame() {
+  function frame(now = 0) {
     const vh = innerHeight, want = clamp(scrollY / (stage.offsetHeight - vh));
     p = calm ? want : p + (want - p) * .12;
     if (Math.abs(want - p) < .0004) p = want;
@@ -293,9 +327,11 @@ h2{font-size:clamp(42px,6vw,96px)}
       const b = l.parentElement.offsetTop - (innerWidth > 820 ? l.parentElement.offsetHeight / 2 : 0) + l.offsetTop + l.offsetHeight;
       l.style.setProperty("--o", clamp((top - b + 25) / (vh * .16)).toFixed(3));
     });
-    // stars belong to the sky parts of the page and stay out of the way of the text sections
-    const left = clamp((stage.offsetHeight - scrollY) / vh), end = clamp(1 - (moon2.parentElement.getBoundingClientRect().top - vh * .55) / (vh * .5));
-    sky(Math.max((.35 + .65 * t) * left, end * .8));
+    sky(.4 + .6 * t, now);
+    if (!calm) for (const q of planets) {
+      const r = q.box.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue;
+      q.el.style.transform = `translateY(${clamp(r.top / vh, -1, 1) * q.k * vh}px)`;
+    }
 
     if (scrollY < stage.offsetHeight) letters.forEach((l, i) => {
       const r = l.getBoundingClientRect(), d = Math.hypot(mx - r.left - r.width / 2, my - r.top - r.height / 2);
